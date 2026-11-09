@@ -52,16 +52,15 @@ pub fn execute(_args: UpdateArgs) -> anyhow::Result<()> {
         }
     };
 
-    let download_prompt;
 
-    match config.threshold {
+    let download_prompt = match config.threshold {
         Some(v) => {
-            download_prompt = ratio > v;
+            ratio > v
         }
         None => {
-            download_prompt = modrinth::prompt_download()?;
+            modrinth::prompt_download()?
         }
-    }
+    };
 
     if download_prompt {
         println!("Downloading mods...");

@@ -3,6 +3,7 @@ use anyhow::Result;
 pub mod cli;
 pub mod config;
 pub mod modrinth;
+pub mod state;
 
 pub mod commands;
 
