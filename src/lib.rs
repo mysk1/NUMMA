@@ -15,8 +15,8 @@ pub fn run() -> Result<()> {
     match args.command {
         Commands::Update(update_args) => commands::update::execute(update_args)?,
         Commands::List(list_args) => commands::list::execute(list_args)?,
-        Commands::Select(_select) => {}
-        Commands::Set(_set) => {}
+        Commands::Select(_select) => {},
+        Commands::Set(set_args) => commands::set::execute(set_args)?,
         Commands::Add(_add) => {}
     }
 

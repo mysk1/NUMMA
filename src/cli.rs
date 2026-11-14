@@ -76,14 +76,13 @@ pub struct SelectArgs {
 
 #[derive(Debug, Args)]
 pub struct SetArgs {
-    /// Sets a new mod directory
-    #[arg(short, long)]
-    pub directory: Option<PathBuf>,
-
     /// Sets specific target minecraft version(defaults to newest)
-    #[arg(default_value = "newest")]
     #[arg(short, long)]
-    pub mc_version: Option<String>,
+    pub version: Option<String>,
+
+    /// Sets the threshold value
+    #[arg(short, long)]
+    pub threshold: Option<f64>,
 
     /// Sets a required mods for update(by name or ID)
     #[arg(short, long)]

@@ -49,8 +49,10 @@ pub fn list(c: &Config) {
     }
 }
 
-pub fn create_config() -> Result<()> {
-    let config = Config {
+
+
+pub fn create_config(maybe_config: Option<Config>) -> Result<()> {
+    let default_config = Config {
         version: String::from("26.3"),
         modloader: String::from("fabric"),
         threshold: Some(0.9),
@@ -62,6 +64,11 @@ pub fn create_config() -> Result<()> {
                 required: Some(true),
             },
         )]),
+    };
+
+    let config = match maybe_config {
+        Some(conf) => conf,
+        None => default_config
     };
 
     let toml_string = toml::to_string_pretty(&config)?;
@@ -96,7 +103,7 @@ pub fn prompt_create() -> Result<bool> {
         .prompt()?;
     if create {
         println!("Creating default configuration...");
-        create_config()?;
+        create_config(None)?;
     }
     Ok(create)
 }
