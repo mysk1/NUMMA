@@ -10,6 +10,11 @@ pub struct AppState {
     pub active_mod_dir: Option<PathBuf>,
 }
 
+pub struct Entry {
+    pub name: String,
+    pub path: PathBuf,
+}
+
 impl AppState {
     //gets the path of the state file so like ~/.config/numma/state.toml
     fn get_state_path() -> Result<PathBuf> {
@@ -28,7 +33,9 @@ impl AppState {
         let state: AppState = toml::from_str(&content)?;
         Ok(state)
     }
-    pub fn init_state() -> Result<()> {
-        Ok(())
-    }
+}
+
+pub fn add_entry(entry: Entry) -> Result<()> {
+     
+    Ok(())
 }
