@@ -1,5 +1,4 @@
 use clap::{Args, Parser, Subcommand};
-use std::path::PathBuf;
 
 //numma update
 // -q quiet     quiet mode (accepts default choices automatically)
@@ -18,8 +17,6 @@ use std::path::PathBuf;
 // -t threshold   sets minimum percentage amount of mods available to be updated to update entire mod folder
 
 //numma add     adds mods(for the future?)
-
-//this might be total POO so u can change it if it is pookie
 
 #[derive(Debug, Parser)]
 #[command(name = "numma")]
@@ -43,6 +40,8 @@ pub enum Commands {
     Set(SetArgs),
     /// Add a new mod
     Add(AddArgs),
+    /// Initialize mod folder
+    Init(InitArgs),
 }
 
 #[derive(Debug, Args)]
@@ -92,6 +91,13 @@ pub struct SetArgs {
 #[derive(Debug, Args)]
 pub struct AddArgs {
     // TODO: add this later
+}
+
+#[derive(Debug, Args)]
+pub struct InitArgs {
+    /// Set the name of initialized mod folder.
+    #[arg(short, long)]
+    pub name: Option<String>,
 }
 
 pub fn cli_parse() -> Result<Cli, clap::Error> {
