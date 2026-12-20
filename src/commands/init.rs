@@ -1,6 +1,7 @@
 use crate::cli::InitArgs;
 use crate::config;
-use crate::state;
+use crate::state::Entry;
+use crate::state::AppState;
 
 use std::env::current_dir;
 
@@ -21,11 +22,14 @@ pub fn execute(args: InitArgs) -> Result<()> {
         String::from(derived_name_str)
     };
 
-    let entry = state::Entry {
+    let entry = Entry {
         name: entry_name,
         path: path
     };
 
-    state::add_entry(entry)?;
+    println!("{entry:?}");
+
+    AppState::add_entry(entry)?;
+
     Ok(())
 }

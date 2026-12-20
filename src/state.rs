@@ -7,9 +7,11 @@ use std::path::PathBuf;
 
 #[derive(Serialize, Deserialize, Default, Debug)]
 pub struct AppState {
-    pub active_mod_dir: Option<PathBuf>,
+    pub active: Option<(String, PathBuf)>,
+    pub all: Vec<(String, PathBuf)>,
 }
 
+#[derive(Serialize, Deserialize, Default, Debug)]
 pub struct Entry {
     pub name: String,
     pub path: PathBuf,
@@ -33,9 +35,34 @@ impl AppState {
         let state: AppState = toml::from_str(&content)?;
         Ok(state)
     }
-}
+    pub fn add_entry(entry: Entry) -> Result<()> {
+        let mut current = AppState::load()?;
+        let entry_tuple = (entry.name, entry.path);
 
-pub fn add_entry(entry: Entry) -> Result<()> {
-     
-    Ok(())
+        current.active = Some(entry_tuple.clone());
+        current.all.push(entry_tuple);
+
+        /*
+        let mut names: Vec<String> = Vec::new();
+        let mut check = false;
+        for (name, _) in &current.all {
+            if name == (entry_tuple.0) {
+                check = true;
+            } else {
+                ()
+            }
+        }
+
+        if !check {
+        }
+        */
+
+
+        let toml_string = toml::to_string_pretty(&current)?;
+        let path = Self::get_state_path()?;
+
+        fs::write(path, toml_string)?;
+
+        Ok(())
+    }
 }
