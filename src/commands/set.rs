@@ -6,13 +6,23 @@ use anyhow::Result;
 pub fn execute(args: SetArgs) -> Result<()> {
     let config_parsed = config::load()?;
 
-    let SetArgs { version, threshold, .. } = args;
+    let SetArgs {
+        version, threshold, ..
+    } = args;
 
     println!("ur version is {version:?}");
 
     let config_updated = Config {
-        version: if let Some(ver) = version { ver } else { config_parsed.version },
-        threshold: if let Some(t) = threshold { Some(t) } else { config_parsed.threshold },
+        version: if let Some(ver) = version {
+            ver
+        } else {
+            config_parsed.version
+        },
+        threshold: if let Some(t) = threshold {
+            Some(t)
+        } else {
+            config_parsed.threshold
+        },
         ..config_parsed
     };
 

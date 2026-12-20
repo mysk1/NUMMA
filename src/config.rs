@@ -49,8 +49,6 @@ pub fn list(c: &Config) {
     }
 }
 
-
-
 pub fn create_config(maybe_config: Option<Config>) -> Result<()> {
     let default_config = Config {
         version: String::from("26.3"),
@@ -68,7 +66,7 @@ pub fn create_config(maybe_config: Option<Config>) -> Result<()> {
 
     let config = match maybe_config {
         Some(conf) => conf,
-        None => default_config
+        None => default_config,
     };
 
     let toml_string = toml::to_string_pretty(&config)?;

@@ -52,14 +52,9 @@ pub fn execute(_args: UpdateArgs) -> anyhow::Result<()> {
         }
     };
 
-
     let download_prompt = match config.threshold {
-        Some(v) => {
-            ratio > v
-        }
-        None => {
-            modrinth::prompt_download()?
-        }
+        Some(v) => ratio > v,
+        None => modrinth::prompt_download()?,
     };
 
     if download_prompt {

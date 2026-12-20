@@ -1,7 +1,7 @@
 use crate::cli::InitArgs;
 use crate::config;
-use crate::state::Entry;
 use crate::state::AppState;
+use crate::state::Entry;
 
 use std::env::current_dir;
 
@@ -24,7 +24,7 @@ pub fn execute(args: InitArgs) -> Result<()> {
 
     let entry = Entry {
         name: entry_name,
-        path: path
+        path: path,
     };
 
     println!("{entry:?}");
