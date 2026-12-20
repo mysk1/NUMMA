@@ -39,24 +39,18 @@ impl AppState {
         let mut current = AppState::load()?;
         let entry_tuple = (entry.name, entry.path);
 
-        current.active = Some(entry_tuple.clone());
-        current.all.push(entry_tuple);
-
-        /*
-        let mut names: Vec<String> = Vec::new();
         let mut check = false;
         for (name, _) in &current.all {
-            if name == (entry_tuple.0) {
+            if name == (&entry_tuple.0) {
                 check = true;
-            } else {
-                ()
             }
         }
 
-        if !check {
-        }
-        */
+        current.active = Some(entry_tuple.clone());
 
+        if !check {
+            current.all.push(entry_tuple);
+        }
 
         let toml_string = toml::to_string_pretty(&current)?;
         let path = Self::get_state_path()?;
