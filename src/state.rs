@@ -52,7 +52,12 @@ impl AppState {
             current.all.push(entry_tuple);
         }
 
-        let toml_string = toml::to_string_pretty(&current)?;
+        Self::write_file(current)?;
+        Ok(())
+    }
+
+    pub fn write_file(state: AppState) -> Result<()> {
+        let toml_string = toml::to_string_pretty(&state)?;
         let path = Self::get_state_path()?;
 
         fs::write(path, toml_string)?;
