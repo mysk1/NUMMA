@@ -13,17 +13,17 @@ pub fn execute(args: InitArgs) -> Result<()> {
     config::create_config(None)?;
     let path = current_dir()?;
     let derived_name = path.file_name().ok_or_else(|| anyhow::anyhow!("poop"))?;
-    let derived_name_str = derived_name.to_string_lossy().to_owned();
+    let derived_name_str = derived_name.to_string_lossy().into_owned();
 
     let entry_name = if let Some(n) = name {
         n
     } else {
-        String::from(derived_name_str)
+        derived_name_str
     };
 
     let entry = Entry {
         name: entry_name,
-        path: path,
+        path,
     };
 
     println!("{entry:?}");

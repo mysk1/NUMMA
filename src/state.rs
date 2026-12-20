@@ -60,3 +60,16 @@ impl AppState {
         Ok(())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_fake_toml() {
+        let fake_toml = r#"
+            active=["guy1" "path/to/guy"]
+            all=[[ "guy1", "path/to/guy" ], [ "guy2", "path/to/otherguy" ]]
+        "#;
+    }
+}

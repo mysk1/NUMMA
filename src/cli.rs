@@ -44,6 +44,8 @@ pub enum Commands {
     Init(InitArgs),
     /// Upgrade all mods available
     Upgrade(UpgradeArgs),
+    /// Search for mods
+    Search(SearchArgs),
 }
 
 #[derive(Debug, Args)]
@@ -104,6 +106,14 @@ pub struct InitArgs {
 
 #[derive(Debug, Args)]
 pub struct UpgradeArgs {}
+
+#[derive(Debug, Args)]
+pub struct SearchArgs {
+    #[arg(help = "Name or ID of the mod to search")]
+    pub mod_search: String,
+    #[arg(short, long)]
+    pub version: Option<String>,
+}
 
 pub fn cli_parse() -> Result<Cli, clap::Error> {
     Cli::try_parse()
