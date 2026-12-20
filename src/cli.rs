@@ -30,7 +30,7 @@ pub struct Cli {
 
 #[derive(Debug, Subcommand)]
 pub enum Commands {
-    /// Update your mods
+    /// Update your mods to newer MC version
     Update(UpdateArgs),
     /// List mod folders and current versions
     List(ListArgs),
@@ -42,6 +42,8 @@ pub enum Commands {
     Add(AddArgs),
     /// Initialize mod folder
     Init(InitArgs),
+    /// Upgrade all mods available
+    Upgrade(UpgradeArgs),
 }
 
 #[derive(Debug, Args)]
@@ -70,7 +72,7 @@ pub struct ListArgs {
 pub struct SelectArgs {
     /// Path or identifier of mod folderr
     #[arg(help = "The path to the mod folder")]
-    pub path: String,
+    pub path: Option<String>,
 }
 
 #[derive(Debug, Args)]
@@ -99,6 +101,9 @@ pub struct InitArgs {
     #[arg(short, long)]
     pub name: Option<String>,
 }
+
+#[derive(Debug, Args)]
+pub struct UpgradeArgs {}
 
 pub fn cli_parse() -> Result<Cli, clap::Error> {
     Cli::try_parse()

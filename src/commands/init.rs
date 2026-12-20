@@ -12,9 +12,8 @@ pub fn execute(args: InitArgs) -> Result<()> {
 
     config::create_config(None)?;
     let path = current_dir()?;
-    // TODO: fix stupid expects
-    let derived_name = path.file_name().expect("ermm report to github");
-    let derived_name_str = derived_name.to_str().expect("ermm report to github");
+    let derived_name = path.file_name().ok_or_else(|| anyhow::anyhow!("poop"))?;
+    let derived_name_str = derived_name.to_string_lossy().to_owned();
 
     let entry_name = if let Some(n) = name {
         n
