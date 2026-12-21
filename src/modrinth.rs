@@ -107,6 +107,38 @@ pub fn parse_modrinth(responses: Vec<Mod>) -> Result<Vec<Mod>> {
     Ok(vec_mods)
 }
 
+pub fn search_modrinth(client: Client, query: Vec<(String, String)>) -> Result<()> {
+    let parsed: Value = client
+        .get("https://api.modrinth.com/v2/search")
+        .query(&query)
+        .send()?
+        .error_for_status()?
+        .json()?;
+
+    let hits = parsed["hits"]
+        .as_array()
+        .ok_or_else(|| anyhow::anyhow!("Response isnt a json array meow!"))?;
+
+    if hits.is_empty() {
+        println!("No results found!");
+        return Ok(());
+    }
+
+    let mut counter = 0;
+
+    for hit in hits {
+        counter += 1;
+        let title = hit["title"].as_str().unwrap_or("(untitled)");
+        let slug = hit["slug"].as_str().unwrap_or("");
+        let downloads = hit["downloads"].as_u64().unwrap_or(0);
+        println!(
+            "\x1b[36;1m{counter}. {title} \x1b[37;22m({slug}) -- \x1b[37m{downloads} downloads"
+        );
+    }
+
+    Ok(())
+}
+
 pub fn generate_summary(vec_mods: Vec<Mod>) -> Result<(Vec<(String, String)>, f64)> {
     let count_total = vec_mods.len();
     let mut count_found = 0u16;

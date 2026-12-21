@@ -110,9 +110,16 @@ pub struct UpgradeArgs {}
 #[derive(Debug, Args)]
 pub struct SearchArgs {
     #[arg(help = "Name or ID of the mod to search")]
-    pub mod_search: String,
+    pub query: String,
+    /// Set the minecraft version to search for.
     #[arg(short, long)]
     pub version: Option<String>,
+    /// Set the sorting criteria. Options: "relevance" "downloads" "follows" "newest" "updated". Defaults to relevance.
+    #[arg(short, long)]
+    pub index: Option<String>,
+    /// Set the limit of respnses. Defaults to 10.
+    #[arg(short, long)]
+    pub limit: Option<i32>,
 }
 
 pub fn cli_parse() -> Result<Cli, clap::Error> {
