@@ -107,6 +107,33 @@ pub fn parse_modrinth(responses: Vec<Mod>) -> Result<Vec<Mod>> {
     Ok(vec_mods)
 }
 
+pub fn add_single(name: &str, version: &str, loader: &str, client: &Client) -> Result<()> {
+    let mod_link = format!("https://api.modrinth.com/v2/project/{name}/version");
+
+    let res = client
+        .get(mod_link)
+        .query(&[
+            ("include_changelog", "false"),
+            ("loaders", &format!("[\"{loader}\"]")),
+            ("game_versions", &format!("[\"{version}\"]")),
+        ])
+        .send()?
+        .error_for_status();
+    let new_res: Value = match res {
+        Ok(c) => c.json()?,
+        Err(e) => {
+            println!("Couldn't get a response. Searching instead...");
+            return Err(e.into());
+        }
+    };
+    let url = new_res[0]["files"][0]["url"].to_string();
+    let filename = new_res[0]["files"][0]["filename"].to_string();
+
+    println!("{url}\n{filename}");
+
+    Ok(())
+}
+
 pub fn search_modrinth(client: Client, query: Vec<(String, String)>) -> Result<()> {
     let parsed: Value = client
         .get("https://api.modrinth.com/v2/search")

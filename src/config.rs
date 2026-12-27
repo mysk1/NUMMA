@@ -2,9 +2,11 @@ use anyhow::{bail, Context, Result};
 use inquire::Confirm;
 use serde::{Deserialize, Serialize};
 
+use crate::state::AppState;
 use std::collections::HashMap;
 use std::fs;
 use std::io::ErrorKind;
+use std::path::PathBuf;
 
 #[derive(Deserialize, Serialize)]
 pub struct Config {
@@ -21,15 +23,33 @@ pub struct ModInfo {
     pub required: Option<bool>,
 }
 
-// TODO: change to reading Active from the state.
-const CONFIG_PATH: &str = "modlist.toml";
+const CONFIG: &str = "modlist.toml";
 
-pub fn read() -> Result<String, std::io::Error> {
-    fs::read_to_string(CONFIG_PATH)
+pub fn get_path() -> Result<PathBuf> {
+    let state: AppState = AppState::load()?;
+    let current = state.active;
+    let mut path: PathBuf;
+
+    if let Some(tup) = current {
+        path = tup.1;
+    } else {
+        println!("No pack currently selected");
+        std::process::exit(0);
+    }
+
+    path = path.join("{ CONFIG }");
+
+    Ok(path)
 }
 
-pub fn parse(config_file: &str) -> Result<Config, toml::de::Error> {
-    toml::from_str(config_file)
+pub fn read() -> Result<String> {
+    let config = get_path()?;
+    let to_string = fs::read_to_string(config)?;
+    Ok(to_string)
+}
+
+pub fn parse(config_file: String) -> Result<Config, toml::de::Error> {
+    toml::from_str(&config_file)
 }
 
 pub fn list(c: &Config) {
@@ -72,27 +92,25 @@ pub fn create_config(maybe_config: Option<Config>) -> Result<()> {
 
     let toml_string = toml::to_string_pretty(&config)?;
 
-    fs::write(CONFIG_PATH, toml_string)?;
+    fs::write(get_path()?, toml_string)?;
 
     Ok(())
 }
 
 //loads the config to stop redundancy with the list and update subcommands
 pub fn load() -> Result<Config> {
-    let contents: String = match read() {
+    let config = match read() {
         Ok(c) => c,
-        Err(e) if e.kind() == ErrorKind::NotFound => {
+        Err(_p) => {
             if !prompt_create()? {
-                bail!("no {CONFIG_PATH} provided and none was created");
+                bail!("No configuration found and none was created");
+            } else {
+                println!("\x1b[36mConfig created! Edit it, or run \x1b[1mnumma set");
+                std::process::exit(0);
             }
-
-            println!("config generated at {CONFIG_PATH}, go edit it!");
-            std::process::exit(0);
         }
-        Err(e) => return Err(e).with_context(|| format!("failed to read {CONFIG_PATH}")),
     };
-
-    parse(&contents).with_context(|| format!("failed to parse {CONFIG_PATH}"))
+    parse(config).with_context(|| format!("failed to parse {CONFIG}"))
 }
 
 //also i dont think we really have to follow the like no printing allowed outside of main idk its dumb and doesnt apply to us
