@@ -1,4 +1,4 @@
-use anyhow::{Context, Result, bail};
+use anyhow::{bail, Context, Result};
 use inquire::Confirm;
 use serde::{Deserialize, Serialize};
 
@@ -21,6 +21,7 @@ pub struct ModInfo {
     pub required: Option<bool>,
 }
 
+// TODO: change to reading Active from the state.
 const CONFIG_PATH: &str = "modlist.toml";
 
 pub fn read() -> Result<String, std::io::Error> {

@@ -5,6 +5,11 @@ use crate::config;
 use crate::modrinth;
 
 pub fn execute(_args: UpdateArgs) -> anyhow::Result<()> {
+    if !crate::state::AppState::check_exists()? {
+        println!("\x1b[36mYou haven't initialized any packs yet.\nRun \x1b[1mnumma init\x1b[22m to initialize.");
+        std::process::exit(0);
+    }
+
     let client = modrinth::create_client()?;
 
     let config = config::load()?;

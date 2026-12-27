@@ -8,6 +8,11 @@ use std::path::PathBuf;
 use anyhow::Result;
 
 fn show_all() -> Result<()> {
+    if !crate::state::AppState::check_exists()? {
+        println!("\x1b[36mCan't select a pack if you haven't initialized any.\nRun \x1b[1mnumma init\x1b[22m in your mods folder to initialize.");
+        std::process::exit(0);
+    }
+
     let state = state::AppState::load()?;
     let active = match state.active {
         Some(tup) => format!("{} at {:?}", tup.0, tup.1),

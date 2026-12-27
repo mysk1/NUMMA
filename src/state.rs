@@ -1,6 +1,7 @@
 use anyhow::Result;
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
+use std::io;
 
 use std::fs;
 use std::path::PathBuf;
@@ -55,7 +56,6 @@ impl AppState {
         Self::write_file(current)?;
         Ok(())
     }
-
     pub fn write_file(state: AppState) -> Result<()> {
         let toml_string = toml::to_string_pretty(&state)?;
         let path = Self::get_state_path()?;
@@ -63,6 +63,10 @@ impl AppState {
         fs::write(path, toml_string)?;
 
         Ok(())
+    }
+    pub fn check_exists() -> Result<bool> {
+        let appstate_path = Self::get_state_path()?;
+        Ok(appstate_path.exists())
     }
 }
 

@@ -94,7 +94,8 @@ pub struct SetArgs {
 
 #[derive(Debug, Args)]
 pub struct AddArgs {
-    // TODO: add this later
+    #[arg(help = "Name or ID of the mod to add.")]
+    pub name: String,
 }
 
 #[derive(Debug, Args)]
