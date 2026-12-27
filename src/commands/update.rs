@@ -3,6 +3,7 @@ use log::{error, info, warn};
 use crate::cli::UpdateArgs;
 use crate::config;
 use crate::modrinth;
+use crate::files;
 
 pub fn execute(_args: UpdateArgs) -> anyhow::Result<()> {
     if !crate::state::AppState::check_exists()? {
@@ -61,6 +62,8 @@ pub fn execute(_args: UpdateArgs) -> anyhow::Result<()> {
         Some(v) => ratio > v,
         None => modrinth::prompt_download()?,
     };
+
+    files::move_to_old()?;
 
     if download_prompt {
         println!("Downloading mods...");
