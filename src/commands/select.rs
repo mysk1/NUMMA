@@ -1,5 +1,4 @@
 use crate::cli::SelectArgs;
-use crate::config;
 use crate::state;
 use crate::state::AppState;
 
@@ -9,7 +8,9 @@ use anyhow::Result;
 
 fn show_all() -> Result<()> {
     if !crate::state::AppState::check_exists()? {
-        println!("\x1b[36mCan't select a pack if you haven't initialized any.\nRun \x1b[1mnumma init\x1b[22m in your mods folder to initialize.");
+        println!(
+            "\x1b[36mCan't select a pack if you haven't initialized any.\nRun \x1b[1mnumma init\x1b[22m in your mods folder to initialize."
+        );
         std::process::exit(0);
     }
 

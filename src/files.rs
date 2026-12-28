@@ -31,10 +31,10 @@ pub fn move_to_old() -> Result<()> {
             .file_name()
             .ok_or_else(|| anyhow::anyhow!("pls report on github :)"))?;
 
-        if let Some(ext) = p.extension() {
-            if ext == "jar" {
-                fs::rename(&p, &moved_path.join(file_name))?;
-            }
+        if let Some(ext) = p.extension()
+            && ext == "jar"
+        {
+            fs::rename(&p, moved_path.join(file_name))?;
         }
     }
 

@@ -5,6 +5,7 @@ use serde_json::Value;
 
 use std::collections::HashMap;
 use std::io::Read;
+use std::path::PathBuf;
 use std::time::Duration;
 
 use crate::config::ModInfo;
@@ -88,7 +89,6 @@ pub fn parse_modrinth(responses: Vec<Mod>) -> Result<Vec<Mod>> {
     for entry in responses {
         let parsed: Value = serde_json::from_str(&entry.api_body)?;
 
-        // kinda bad but probably overkill to make a whole typed data structure
         let url = parsed[0]["files"][0]["url"].to_string();
         let filename = parsed[0]["files"][0]["filename"].to_string();
 
@@ -107,7 +107,13 @@ pub fn parse_modrinth(responses: Vec<Mod>) -> Result<Vec<Mod>> {
     Ok(vec_mods)
 }
 
-pub fn add_single(name: &str, version: &str, loader: &str, client: &Client) -> Result<()> {
+pub fn add_single(
+    name: &str,
+    version: &str,
+    loader: &str,
+    client: &Client,
+    path: PathBuf,
+) -> Result<()> {
     let mod_link = format!("https://api.modrinth.com/v2/project/{name}/version");
 
     let res = client
@@ -119,6 +125,7 @@ pub fn add_single(name: &str, version: &str, loader: &str, client: &Client) -> R
         ])
         .send()?
         .error_for_status();
+
     let new_res: Value = match res {
         Ok(c) => c.json()?,
         Err(e) => {
@@ -126,10 +133,17 @@ pub fn add_single(name: &str, version: &str, loader: &str, client: &Client) -> R
             return Err(e.into());
         }
     };
+
     let url = new_res[0]["files"][0]["url"].to_string();
     let filename = new_res[0]["files"][0]["filename"].to_string();
 
-    println!("{url}\n{filename}");
+    let url_parsed = remove_quotes(&url);
+    let filename_parsed = remove_quotes(&filename);
+
+    let resp = reqwest::blocking::get(url_parsed)?;
+    let body = resp.text()?;
+    let mut out = std::fs::File::create(path.join(filename_parsed))?;
+    std::io::copy(&mut body.as_bytes(), &mut out)?;
 
     Ok(())
 }
@@ -144,7 +158,7 @@ pub fn search_modrinth(client: Client, query: Vec<(String, String)>) -> Result<(
 
     let hits = parsed["hits"]
         .as_array()
-        .ok_or_else(|| anyhow::anyhow!("Response isnt a json array meow!"))?;
+        .ok_or_else(|| anyhow::anyhow!("Response isnt a json array!"))?;
 
     if hits.is_empty() {
         println!("No results found!");
@@ -206,24 +220,24 @@ pub fn download_files(links: Vec<(String, String)>) -> Result<()> {
     for link in links {
         let (url, filename) = link;
 
-        // knock on from .to_string() above
-        let url_parsed = rem_first_and_last(&url);
-        let filename_parsed = rem_first_and_last(&filename);
+        let url_parsed = remove_quotes(&url);
+        let filename_parsed = remove_quotes(&filename);
 
-        let resp = reqwest::blocking::get(url_parsed).expect("request failed");
-        let body = resp.text().expect("body invalid");
-        let mut out = std::fs::File::create(filename_parsed).expect("failed to create file");
-        std::io::copy(&mut body.as_bytes(), &mut out).expect("failed to copy content");
+        let resp = reqwest::blocking::get(url_parsed)?;
+        let body = resp.text()?;
+
+        let active = crate::state::AppState::active()?;
+        let (_pack_name, path) = active;
+
+        let mut out = std::fs::File::create(path.join(filename_parsed))?;
+        std::io::copy(&mut body.as_bytes(), &mut out)?;
     }
 
     Ok(())
 }
 
-fn rem_first_and_last(value: &str) -> &str {
-    let mut chars = value.chars();
-    chars.next();
-    chars.next_back();
-    chars.as_str()
+fn remove_quotes(value: &str) -> &str {
+    value.trim_matches(|c| c == '"' || c == '\'')
 }
 
 pub fn prompt_download() -> Result<bool> {

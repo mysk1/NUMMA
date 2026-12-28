@@ -2,12 +2,14 @@ use log::{error, info, warn};
 
 use crate::cli::UpdateArgs;
 use crate::config;
-use crate::modrinth;
 use crate::files;
+use crate::modrinth;
 
 pub fn execute(_args: UpdateArgs) -> anyhow::Result<()> {
     if !crate::state::AppState::check_exists()? {
-        println!("\x1b[36mYou haven't initialized any packs yet.\nRun \x1b[1mnumma init\x1b[22m to initialize.");
+        println!(
+            "\x1b[36mYou haven't initialized any packs yet.\nRun \x1b[1mnumma init\x1b[22m to initialize."
+        );
         std::process::exit(0);
     }
 

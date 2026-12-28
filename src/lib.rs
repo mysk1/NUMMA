@@ -20,7 +20,6 @@ pub fn run() -> Result<()> {
         Commands::Set(set_args) => commands::set::execute(set_args)?,
         Commands::Add(add_args) => commands::add::execute(add_args)?,
         Commands::Init(init_args) => commands::init::execute(init_args)?,
-        Commands::Upgrade(upgrade_args) => commands::upgrade::execute(upgrade_args)?,
         Commands::Search(search_args) => commands::search::execute(search_args)?,
     }
     Ok(())

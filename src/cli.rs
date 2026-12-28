@@ -42,8 +42,6 @@ pub enum Commands {
     Add(AddArgs),
     /// Initialize mod folder
     Init(InitArgs),
-    /// Upgrade all mods available
-    Upgrade(UpgradeArgs),
     /// Search for mods
     Search(SearchArgs),
 }
@@ -104,9 +102,6 @@ pub struct InitArgs {
     #[arg(short, long)]
     pub name: Option<String>,
 }
-
-#[derive(Debug, Args)]
-pub struct UpgradeArgs {}
 
 #[derive(Debug, Args)]
 pub struct SearchArgs {

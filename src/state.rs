@@ -1,7 +1,6 @@
 use anyhow::Result;
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
-use std::io;
 
 use std::fs;
 use std::path::PathBuf;
@@ -19,7 +18,6 @@ pub struct Entry {
 }
 
 impl AppState {
-    //gets the path of the state file so like ~/.config/numma/state.toml
     fn get_state_path() -> Result<PathBuf> {
         let proj_dirs = ProjectDirs::from("com", "myscho", "numma")
             .ok_or_else(|| anyhow::anyhow!("Could not find home directory"))?;
@@ -63,6 +61,17 @@ impl AppState {
         fs::write(path, toml_string)?;
 
         Ok(())
+    }
+    pub fn active() -> Result<(String, PathBuf)> {
+        let state = Self::load()?;
+        let active = match state.active {
+            Some(n) => n,
+            None => {
+                println!("No active pack folder. Run numma select");
+                std::process::exit(0)
+            }
+        };
+        Ok(active)
     }
     pub fn check_exists() -> Result<bool> {
         let appstate_path = Self::get_state_path()?;

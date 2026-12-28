@@ -20,13 +20,9 @@ impl SearchArgs {
 }
 
 pub fn execute(args: SearchArgs) -> Result<()> {
-    // maybe impl block on search args, add it to a vector
-    // have to add "fabric" category
-
     let client = modrinth::create_client()?;
     let query = args.create_query();
     modrinth::search_modrinth(client, query)?;
-    // then return as a prompt, 1 2 3 q etc?
-    // then give more info on a mod based on what is chosen.
+
     Ok(())
 }

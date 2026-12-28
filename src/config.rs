@@ -5,7 +5,6 @@ use serde::{Deserialize, Serialize};
 use crate::state::AppState;
 use std::collections::HashMap;
 use std::fs;
-use std::io::ErrorKind;
 use std::path::PathBuf;
 
 #[derive(Deserialize, Serialize)]
@@ -59,7 +58,6 @@ pub fn list(c: &Config) {
         version,
         threshold,
     } = c;
-
     println!("Modloader: {modloader}");
     if let Some(t) = threshold {
         println!("Threshold: {t}");
@@ -91,13 +89,11 @@ pub fn create_config(maybe_config: Option<Config>) -> Result<()> {
     };
 
     let toml_string = toml::to_string_pretty(&config)?;
-
     fs::write(get_path()?, toml_string)?;
 
     Ok(())
 }
 
-//loads the config to stop redundancy with the list and update subcommands
 pub fn load() -> Result<Config> {
     let config = match read() {
         Ok(c) => c,
@@ -113,7 +109,6 @@ pub fn load() -> Result<Config> {
     parse(config).with_context(|| format!("failed to parse {CONFIG}"))
 }
 
-//also i dont think we really have to follow the like no printing allowed outside of main idk its dumb and doesnt apply to us
 pub fn prompt_create() -> Result<bool> {
     let create = Confirm::new("No manifest found in cwd, would you like to create one?")
         .with_default(true)
